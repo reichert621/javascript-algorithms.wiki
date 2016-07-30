@@ -71,3 +71,25 @@ files
 		output('Complete!');
 	});
 ```
+
+### Quiz
+
+What is callback hell?
+- Inversion of control
+- Not linear in reasonability
+- The syntax limits our understanding 
+
+What is a promise?
+- A future value that can be unwrapped
+- A completion event
+- Modeling values in a time-independent way
+- A callback manager (still uses callbacks, but in a more reasonable way)
+
+How do you pause a generator?
+- `yield`
+
+How do you resume one?
+- `.next()`
+
+How do we combine generators and promises for flow control?
+- TODO
