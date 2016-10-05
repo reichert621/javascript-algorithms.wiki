@@ -385,9 +385,10 @@ See https://www.paulirish.com/2012/why-moving-elements-with-translate-is-better-
 ## JS Questions:
 
 #### Explain event delegation
-See http://lucybain.com/blog/2014/event-delegation/
+Event delegation allows you to avoid adding event listeners to specific nodes;  instead, the event listener is added to one parent.  That event listener analyzes bubbled events to find a match on child elements. 
 
 #### Explain how `this` works in JavaScript
+https://github.com/getify/You-Dont-Know-JS/blob/master/this%20%26%20object%20prototypes/ch2.md#determining-this
 
 #### Explain how prototypal inheritance works
 
