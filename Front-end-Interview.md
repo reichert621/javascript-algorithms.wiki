@@ -390,26 +390,51 @@ Event delegation allows you to avoid adding event listeners to specific nodes;  
 #### Explain how `this` works in JavaScript
 https://github.com/getify/You-Dont-Know-JS/blob/master/this%20%26%20object%20prototypes/ch2.md#determining-this
 
+* Called with new? Use the newly constructed object.
+* Called with call or apply (or bind)? Use the specified object.
+* Called with a context object owning the call? Use that context object.
+* Default: undefined in strict mode, global object otherwise.
+
 #### Explain how prototypal inheritance works
+https://github.com/getify/You-Dont-Know-JS/blob/master/this%20%26%20object%20prototypes/ch5.md#prototypal-inheritance
 
 #### What do you think of AMD vs CommonJS?
 
 #### Explain why the following doesn't work as an IIFE: `function foo(){ }();`. What needs to be changed to properly make it an IIFE?
 See http://lucybain.com/blog/2014/immediately-invoked-function-expression/
 
+`function foo() {};` is a function declaration, not a function expression. To fix this, wrap it in parentheses like so: `(function() {})();`
+
 #### What's the difference between a variable that is: `null`, `undefined` or undeclared? How would you go about checking for any of these states?
+A variable that is `null` is a variable that has been declared and assigned a value of `null`.
+A variable that is `undefined` is a variable that has been declared by not assigned any value.
+A variable that is undeclared is a variable that has not been declared anywhere in the program (i.e. no `var`/`const`/`let`/`function` definition).
+
+Trying to access an undeclared variable would produce a reference error, but its `typeof` would return `'undefined'`. An `undefined` variable would `=== undefined`, and its `typeof` would return `'undefined'`. A `null` variable would `=== null`, and though its `typeof` returns `'object'`, `null` is actually a primitive. Both `null` and `undefined` are falsey.
 
 #### What is a closure, and how/why would you use one?
+https://github.com/getify/You-Dont-Know-JS/blob/12d775717f79526dbc9be043a3af8b9e123b7787/scope%20%26%20closures/ch5.md
+
+Closure is when a function can remember and access its lexical scope even when it's invoked outside its lexical scope.
+
+Closures can trip us up, for instance with loops, if we're not careful to recognize them and how they work. But they are also an immensely powerful tool, enabling patterns like modules in their various forms.
+
+Modules require two key characteristics: 1) an outer wrapping function being invoked, to create the enclosing scope 2) the return value of the wrapping function must include reference to at least one inner function that then has closure over the private inner scope of the wrapper.
 
 #### What's a typical use case for anonymous functions?
+* A callback
+* An argument for another function
+* An IIFE
 
 #### How do you organize your code? (module pattern, classical inheritance?)
+I prefer the module pattern.
 
 #### What's the difference between host objects and native objects?
 
 #### Difference between: `function Person(){}`, `var person = Person()`, and `var person = new Person()`?
 
 #### What's the difference between `.call` and `.apply`?
+Both accept the context (the `this`) as the first argument, but `.call` accepts "unlimited" arguments after that while `.apply` accepts an array of arguments as the second parameter.
 
 #### Explain `Function.prototype.bind`.
 
