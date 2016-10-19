@@ -422,8 +422,7 @@ Closures can trip us up, for instance with loops, if we're not careful to recogn
 Modules require two key characteristics: 1) an outer wrapping function being invoked, to create the enclosing scope 2) the return value of the wrapping function must include reference to at least one inner function that then has closure over the private inner scope of the wrapper.
 
 #### What's a typical use case for anonymous functions?
-* A callback
-* An argument for another function
+* A callback/argument for another function
 * An IIFE
 
 #### How do you organize your code? (module pattern, classical inheritance?)
@@ -441,27 +440,70 @@ Both accept the context (the `this`) as the first argument, but `.call` accepts 
 #### When would you use `document.write()`?
 
 #### What's the difference between feature detection, feature inference, and using the UA string?
+Feature detection: checks for a features existence. (We need to write code that checks if features exist in JS since different browsers have different implementations.)
+
+Feature inference: checks for another feature that should infer the other exists. (When you make an assumption that because one feature is present (or not) another one will also be present (or not).)
+
+UA string: "UA" stands for user agent, which means the browser (and a whole lot of other stuff)
+
+So it would be possible to check for a specific version of Chrome by “sniffing” the user agent string. This is generally considered bad practice (but seems to be slightly better practice than feature inference).
+
+Just like with feature inference, if you use the UA string you're making an assumption about how the string will be written, what changes are likely to happen in this particular version, and that your code will be able to handle any future changes.
 
 #### Explain Ajax in as much detail as possible.
+Asynchronous JavaScript And XML.
+
+Not a technology, but a term to describe an approach to using some others together, HTML, CSS, JS, DOM, XML, most importantly `XMLHttpRequest` object.
+
+Instead of doing a full page request, client can get data from server at any time, which pushes messages to page. Messages can be treated as events + data, usually in JSON but can be in other formats.
 
 #### What are the advantages and disadvantages of using Ajax?
+Advantages of Ajax: 
+* Applications built with Ajax have more responsive interfaces. 
+* Users experience changes that they feel are instantaneous. 
+* Visitors do not have to wait for the entire page to be downloaded resent when they make new requests. Only part of the page changes and users can still interact with the web site. 
+* There is also protection from errors. When an error is identified on a web page section, the rest of the page is unaffected and entered data is not lost. 
+* Ajax use also reduces server traffic and bandwidth use because the entire information is not sent with every new request. 
+
+Disadvantages of Ajax: 
+* The main disadvantage is increased development time and costs.
+* If there is a very small change in the web page, it may not even be noticed by the user. 
+* Ajax’s asynchronous nature can also cause conflict because it interferes with traditional ways of navigating the web. 
+* For example, when parts of the page change, other parts of the page no longer correspond to the new page. This means bookmarks or web browser history will not be able to locate the page in an exact state. 
+* Also, the ‘Back’ function will sometimes not work because the URL of the page hasn’t changed, even if sections of the page have. 
+* All browsers do not support JavaScript or XMLHttpRequest
 
 #### Explain how JSONP works (and how it's not really Ajax).
+JSONP (acronym for JavaScript Object Notation with Padding) is a common method to retrieve data from another domain and bypass CORS (Cross Origin Resource Sharing) rules.
+
+I’ve also heard of CORS as a set of rules regarding retrieving and transferring data or assets from 3rd parties or different domains from a client. This strictly applies to `XMLHttpRequest` for security reasons. Making HTTP Requests with `XMLHttpRequest` object will only let us make request to our own domain and restricts us from different domain, thus, JSONP was created as a way to bypass this rule.
+
+After reading further, implementation of JSONP differ from JavaScript libraries to the actual native JavaScript. In native JavaScript, JSONP requests aren’t dispatched with XMLHttpRequest object, rather, a script tag is added to the DOM, targeting its src attribute with the url. Reason is script tag does not have limitation to which domains it can retrieve its scripts from. Also, since JavaScript has a global scope, we can reference a function to handle incoming JSON data from a 3rd party api url and link that to our application. While, in JavaScript libraries such as jQuery, it automatically generate callback and clean up any inserted script tags unto the DOM.
 
 #### Have you ever used JavaScript templating? If so, what libraries have you used?
 Yes. Handlebars, Mustache.
 
 #### Explain "hoisting".
+https://github.com/getify/You-Dont-Know-JS/blob/master/scope%20%26%20closures/ch4.md#chapter-4-hoisting
 
 #### Describe event bubbling.
+http://info.meteor.com/blog/browser-events-bubbling-capturing-and-delegation
 
 #### What's the difference between an "attribute" and a "property"?
+http://stackoverflow.com/questions/5874652/prop-vs-attr/5884994#5884994
 
 #### Why is extending built-in JavaScript objects not a good idea?
+http://lucybain.com/blog/2014/js-extending-built-in-objects/
+
+http://wandrr.io/JS-Interview-Question-Why-is-extending-built-in-JavaScript-objects-not-a-good-idea
 
 #### Difference between document load event and document DOMContentLoaded event?
+The DOMContentLoaded event is fired when the document has been completely loaded and parsed, without waiting for stylesheets, images, and subframes to finish loading (the load event can be used to detect a fully-loaded page).
 
 #### What is the difference between `==` and `===`?
+`===` does a strict check for equality (types must be equal), while `==` can return true even if the types are different (`'2' == 2`)
+
+http://stackoverflow.com/a/359509
 
 #### Explain the same-origin policy with regards to JavaScript.
 
