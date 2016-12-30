@@ -93,6 +93,26 @@ Not only do promises read more nicely, but they allow us to run functions concur
 
 Alternatively, another powerful solution to callback hell is pairing generator functions with a library like `co`, which roughly mimics the behavior of ES7's upcoming `async...await` feature.
 
+With co:
+```javascript
+function fetch(data, cb) {
+  co(function* () {
+    // fire off these two promises concurrently
+    const getStuff = getSomeStuff(data);
+    const getMore = getMoreStuff(data);
+
+    // assign their yielded values to variables
+    const stuff = yield getStuff; 
+    const more = yield getMore;
+    const combined = yield combineStuff(stuff, more);
+    const formatted = yield formatStuff(combined);
+
+    return cb(null formatted);
+  })
+  .catch(err => cb(err));
+}
+```
+
 
 ## Simplicity
 
@@ -100,6 +120,9 @@ Alternatively, another powerful solution to callback hell is pairing generator f
 
 Consider:
 ```javascript
+const sum = (prices) =>
+  prices.reduce((total, p) => total + p, 0);
+
 const setTotal = (order) => {
   order.total = sum(order.prices);
 };
@@ -108,20 +131,38 @@ const setExpiration = (order) => {
   order.expiry = new Date(order.lastDay);
 };
 
-const format = () => {
-  let order = {
-    prices: [1, 2, 3],
-    lastDay: '2020-01-01'
-  };
-
+const format = (order) => {
   setTotal(order);
   setExpiration(order);
 
   return order;
 };
+
+const order = {
+  prices: [1, 2, 3],
+  lastDay: '2020-01-01'
+};
+
+const formatted = format(order);
+
+console.log(formatted);
+// =>
+// { prices: [ 1, 2, 3 ],
+//   lastDay: '2020-01-01',
+//   total: 6,
+//   expiry: 2020-01-01T00:00:00.000Z }
+console.log(order); // mutated! :(
+// =>
+// { prices: [ 1, 2, 3 ],
+//   lastDay: '2020-01-01',
+//   total: 6,
+//   expiry: 2020-01-01T00:00:00.000Z }
 ```
 Versus:
 ```javascript
+const sum = (prices) =>
+  prices.reduce((total, p) => total + p, 0);
+
 const getTotal = (order) => {
   return sum(order.prices);
 };
@@ -130,22 +171,115 @@ const getExpiration = (order) => {
   return new Date(order.lastDay);
 };
 
-const format = () => {
-  let order = {
-    prices: [1, 2, 3],
-    lastDay: '2020-01-01'
-  };
-
-  return Object.assign(order, {
+const format = (order) => {
+  return Object.assign({}, order, {
     total: getTotal(order),
     expiry: getExpiration(order)
   });
 };
+
+const order = {
+  prices: [1, 2, 3],
+  lastDay: '2020-01-01'
+};
+
+const formatted = format(order);
+
+console.log(formatted);
+// =>
+// { prices: [ 1, 2, 3 ],
+//   lastDay: '2020-01-01',
+//   total: 6,
+//   expiry: 2020-01-01T00:00:00.000Z }
+console.log(order); // not mutated! :)
+// =>
+// { prices: [ 1, 2, 3 ], lastDay: '2020-01-01' }
 ```
 
 ### Modularity
 
 Modularity makes for much more composable and maintainable code.
+
+Consider:
+```javascript
+/*
+ * math.js
+ */
+const sum = (list) =>
+  list.reduce((total, n) => total + n, 0);
+
+const average = (list) =>
+  sum(list) / list.length;
+
+const double = (n) => n * 2;
+
+module.exports = { average, double };
+
+/*
+ * pixels.js
+ */
+const toPx = (n) => `${n}px`;
+
+const fromPx = (px) =>
+  parseInt(px.replace(/px/, ''));
+
+module.exports = { toPx, fromPx };
+
+/*
+ * dimensions.js
+ */
+const zoom = (dimensions) => {
+  return dimensions
+    .map(fromPx)
+    .map(double)
+    .map(toPx);
+};
+
+const averageSize = (dimensions) => {
+  const sizes = dimensions.map(fromPx);
+
+  return average(sizes);
+};
+
+const dimensions = ['10px', '15px', '20px', '25px'];
+
+console.log(zoom(dimensions));
+// => [ '20px', '30px', '40px', '50px' ]
+console.log(averageSize(dimensions));
+// => 17.5
+```
+Versus:
+```javascript
+/*
+ * main.js
+ */
+const zoom = (dimensions) => {
+  return dimensions
+    .map(px => {
+      const num = parseInt(px.replace(/px/, ''));
+      const doubled = num * 2;
+
+      return `${doubled}px`;
+    });
+};
+
+const averageSize = (dimensions) => {
+  const sum = dimensions.reduce((total, px) => {
+    const num = parseInt(px.replace(/px/, ''));
+
+    return total + num;
+  }, 0);
+
+  return sum / dimensions.length;
+};
+
+const dimensions = ['10px', '15px', '20px', '25px'];
+
+console.log(zoom(dimensions));
+// => [ '20px', '30px', '40px', '50px' ]
+console.log(averageSize(dimensions));
+// => 17.5
+```
 
 ### DRY code
 
@@ -158,17 +292,9 @@ Always be refactoring. Aim to remove as much code as possible. Test coverage is 
 
 ## Testing
 
-### API testing
+### Why tests are important
 
-(Examples)
-
-### Karma testing
-
-(Examples)
-
-### End-to-end testing
-
-(Examples)
+(Explain)
 
 ## Code Reviews
 
@@ -190,23 +316,149 @@ Always be refactoring. Aim to remove as much code as possible. Test coverage is 
 
 ### Module
 
-(Examples)
+```javascript
+import angular from 'angular';
+import uiRouter from 'angular-ui-router';
+import config from './config';
+import component from './component';
+import service from './service';
 
-### Controller
+const blog = angular
+  .module('blog', [
+    uiRouter
+  ])
+  .config(config)
+  .component('blog', component)
+  .factory('BlogService', service);
 
-(Examples)
+export default blog;
+```
 
-### Factory/Service
+### Config/Routing
 
-(Examples)
+```javascript
+const config = ($stateProvider) => {
+  $stateProvider
+    .state('blog', {
+      url: '/blog',
+      template: '<blog></blog>'
+    });
+};
+
+config.$inject = ['$stateProvider'];
+
+export default config;
+```
 
 ### Component
 
-(Examples)
+```javascript
+import template from './template.html';
+import controller from './controller.js';
+
+const component = {
+  template,
+  controller,
+  restrict: 'E'
+};
+
+export default component;
+```
+
+### Controller
+
+```javascript
+class BlogController {
+  constructor(BlogService) {
+    this.BlogService = BlogService;
+
+    this.entry = '';
+    this.entries = [];
+  }
+
+  $onInit() {
+    return this.fetch();
+  }
+
+  fetch() {
+    return this.BlogService.list()
+      .then(entries => {
+        this.entries = entries;
+      });
+  }
+
+  add(content) {
+    return this.BlogService.create({ content })
+      .then(entry => {
+        this.entry = '';
+        this.entries = this.entries.concat(entry);
+      });
+  }
+
+  remove(id) {
+    return this.BlogService.delete(id)
+      .then(entry => {
+        this.entries = this.entries
+          .filter(e => e.id !== id);
+      });
+  }
+}
+
+BlogController.$inject = ['BlogService'];
+
+export default BlogController;
+
+```
+
+### Factory/Service
+
+```javascript
+function BlogService($http) {
+  return {
+    list() {
+      return $http.get('/api/entries')
+        .then(res => res.data.entries);
+    },
+
+    create(params) {
+      return $http.post('/api/entries', params)
+        .then(res => res.data.entry);
+    },
+
+    delete(id) {
+      return $http.delete(`/api/entries/${id}`)
+        .then(res => res.data.entry);
+    }
+  };
+};
+
+BlogService.$inject = ['$http'];
+
+export default BlogService;
+```
 
 ### Template
 
-(Examples)
+```html
+<section>
+  <h1>Blog</h1>
+
+  <input
+    type="text"
+    ng-model="$ctrl.entry" />
+
+  <button ng-click="$ctrl.add($ctrl.entry)">
+    Add
+  </button>
+
+  <ul>
+    <entry
+      ng-repeat="ent in $ctrl.entries"
+      entry="ent"
+      on-remove="$ctrl.remove(ent.id)" />
+  </ul>
+</section>
+```
 
 
 ## Writing APIs in Loopback
