@@ -200,21 +200,22 @@ console.log(order); // not mutated! :)
 
 Modularity makes for much more composable and maintainable code.
 
-Consider:
+For example...
+
+A module for math formulas:
 ```javascript
 /*
  * math.js
  */
-const sum = (list) =>
-  list.reduce((total, n) => total + n, 0);
-
-const average = (list) =>
-  sum(list) / list.length;
+const average = (x, y, idx) =>
+  ((x * idx) + y) / (idx + 1);
 
 const double = (n) => n * 2;
 
 module.exports = { average, double };
-
+```
+A module for dealing with pixel conversions:
+```javascript
 /*
  * pixels.js
  */
@@ -223,23 +224,27 @@ const toPx = (n) => `${n}px`;
 const fromPx = (px) =>
   parseInt(px.replace(/px/, ''));
 
-module.exports = { toPx, fromPx };
+const apply = (fn, px) =>
+  toPx(fn(fromPx(px)));
 
+module.exports = { toPx, fromPx, apply };
+```
+A module for handling dimensions of HTML elements:
+```javascript
 /*
  * dimensions.js
  */
-const zoom = (dimensions) => {
-  return dimensions
-    .map(fromPx)
-    .map(double)
-    .map(toPx);
-};
+const math = require('./math');
+const pixels = require('./pixels');
 
-const averageSize = (dimensions) => {
-  const sizes = dimensions.map(fromPx);
+const zoom = (dimensions) =>
+  dimensions.map(px =>
+    pixels.apply(math.double, px));
 
-  return average(sizes);
-};
+const averageSize = (dimensions) =>
+  dimensions
+    .map(pixels.fromPx)
+    .reduce(math.average);
 
 const dimensions = ['10px', '15px', '20px', '25px'];
 
@@ -248,7 +253,9 @@ console.log(zoom(dimensions));
 console.log(averageSize(dimensions));
 // => 17.5
 ```
-Versus:
+Versus...
+
+One file doing everything:
 ```javascript
 /*
  * main.js
@@ -289,6 +296,20 @@ DRY stands for "Don't Repeat Yourself", and is one of the principles that encour
 
 Always be refactoring. Aim to remove as much code as possible. Test coverage is essential if we want to be able to refactor freely.
 
+Code smells to look out for:
+- Repetition
+- "Spaghetti code", or code that lacks readability
+- Bloated functions (i.e. function definitions greater than 200 lines of code)
+- Functions that do more than one thing (should probably be broken down into smaller functions)
+- Poor variable naming
+- Misplaced logic (i.e. function belongs on a different model)
+- Long, nested `if...else` or `switch` statements (can often be replaced with objects or small functions)
+- Lots of comments to explain what's going on in the code
+
+Recommended/Required reading/skimming:
+- [Clean Code](http://ricardogeek.com/docs/clean_code.pdf)
+- [Refactoring: Improving the Design of Existing Code](https://www.csie.ntu.edu.tw/~r95004/Refactoring_improving_the_design_of_existing_code.pdf)
+
 
 ## Testing
 
@@ -298,7 +319,7 @@ Always be refactoring. Aim to remove as much code as possible. Test coverage is 
 
 ## Code Reviews
 
-### Why they are important
+### Why code reviews are important
 
 (Explain)
 
