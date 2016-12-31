@@ -49,6 +49,7 @@ const f = (arr) => {
     .reduce(sum);
 };
 ```
+Not only is this more composable, but it is also arguably more readable. The first version, while more performant, is much less intuitive (especially if comments are missing). And readability should always be prioritized above performance until performance becomes an issue.
 
 ### Avoiding callback hell
 
@@ -115,6 +116,13 @@ function fetch(data, cb) {
 
 
 ## Simplicity
+
+### Small is almost always better than large
+
+Small functions and small modules are much more robust and easier to maintain that large, bloated ones. A couple good rules of thumb:
+
+- Functions should do one thing, and one thing only
+- Functions should not exceed a certain number of lines in length (subjective)
 
 ### Favor pure/stateless over side-effects/stateful functions
 
@@ -315,23 +323,43 @@ Recommended/Required reading/skimming:
 
 ### Why tests are important
 
-(Explain)
+While everyone has their own opinion on the best way to implement tests, most developers can agree that a certain degree of test coverage is a great way to ensure a higher level of code quality and robustness. 
+
+In my opinion the more important thing good test coverage offers is peace of mind when refactoring old code, since refactoring is so essential to maintaining a high level of quality in a code base. I'd say this reason should be enough to convince anyone that testing is valuable and speeds up productivity.
+
+Another thing I've encountered when writing tests is that it forces me to think about the problem I'm trying to solve in a different way, and often improves the design of my code.
 
 ## Code Reviews
 
 ### Why code reviews are important
 
-(Explain)
+While code reviews, like testing, are another great way to maintain good code quality, the most valuable aspect of code reviews is in knowledge sharing. For junior developers, reviewing a senior developers code gives them the opportunity to see how good, clean code is written. And for all developers, reviewing other people's code gives them a chance to discuss implementation logic and come up with cleaner, better ways to do things. Also, the more code we review, the more familiar we become with the entire system.
 
-### Etiquette 
+### Etiquette/Guidelines
 
-(Examples)
+- As the submitter, be open to criticism
+- Review your own code before asking someone else for a review
+- You are not your code
+- But sometimes it's difficult not to feel attached to our work
+- So as the reviewer, show some tact
+- Don't just criticize; be encouraging and compliment code that looks good
+- Indicate which issues are blocking vs non-blocking
+- For non-blocking issues or nitpicks, explain your reasoning as much as possible
+- Ask questions, try not to make assumptions
+- Create a culture of prioritizing code reviews
+- Define best practices, like [this](https://www.kevinlondon.com/2015/05/05/code-review-best-practices.html)
 
 ### Guidelines
 
-(Examples)
-
-
+Things to check for:
+- Code duplication
+- General readability
+- Function/variable naming
+- Error handling
+- Bloated functions
+- Unnecessary comments, or unused commented out code
+- Test coverage (when necessary)
+- Other?
 
 ## Adding UI components
 
