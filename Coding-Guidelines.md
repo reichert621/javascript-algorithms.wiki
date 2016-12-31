@@ -520,12 +520,105 @@ export default BlogService;
 
 ### Generating new models
 
-(Examples)
+To generate a new Loopback model - in this case, a `Todo` model - run 
+```
+slc loopback:model Todo
+```
+which will generate the following files:
 
+`todo.json`, for the model config
+```json
+{
+  "name": "Todo",
+  "base": "PersistedModel",
+  "idInjection": true,
+  "options": {
+    "validateUpsert": true
+  },
+  "properties": {},
+  "validations": [],
+  "relations": {},
+  "acls": [
+    {
+      "accessType": "*",
+      "principalType": "ROLE",
+      "principalId": "$everyone",
+      "permission": "DENY"
+    }
+  ],
+  "methods": {}
+}
+```
+and `todo.js`, for the API methods
+```javascript
+'use strict';
+
+module.exports = function(Todo) {
+  // APIs go here
+};
+```
 ### Writing remote methods
 
-(Examples)
+```javascript
+/**
+ * Fetch all the to-do items for a user, filtered by
+ * the user's current team and permissions.
+ * @param  {Function} cb - callback with todo items
+ * @return {}
+ */
+Todo.fetchShipperTodos = function(cb) {
+  cb = cb || createPromiseCallback();
+
+  const ctx = loopback.getCurrentContext();
+  const currentUser = ctx.get('currentUser');
+
+  const orgId = currentUser.currentOrgId;
+  const personId = currentUser.id;
+
+  fetchShipperTodos(orgId, personId)
+    .then(todos => cb(null, todos))
+    .catch(err => cb(err));
+
+  return cb.promise;
+};
+
+Todo.remoteMethod('fetchShipperTodos', {
+  accepts: [],
+  returns: { arg: 'todos', type: 'array' },
+  http: { verb: 'get' }
+});
+```
 
 ### Writing helper functions
 
-(Examples)
+```javascript
+function fetchShipperTodos(orgId, personId) {
+  return Promise.all([
+      fetchQuoteSelectTodos(orgId, personId),
+      fetchVoyageSelectTodos(orgId, personId),
+      fetchDocUploadTodos(orgId, personId),
+      fetchDocReviewTodos(orgId, personId)
+    ])
+    .then(flattenTodos);
+}
+
+function fetchQuoteSelectTodos(orgId, personId) {
+  // ...
+}
+
+function fetchVoyageSelectTodos(orgId, personId) {
+  // ...
+}
+
+function fetchDocUploadTodos(orgId, personId) {
+  // ...
+}
+
+function fetchDocReviewTodos(orgId, personId) {
+  // ...
+}
+
+function flattenTodos(results) {
+  // ...
+}
+```
