@@ -3,7 +3,9 @@
 
 ### Favor declarative over imperative programming
 
-Let's say we want to calculate the sum of the squares of all the odd integers in an array. We might write something like this:
+Declarative programming tends to be more descriptive, elegant, and robust. See [this](https://tylermcginnis.com/imperative-vs-declarative-programming/) short article for more reasons why.
+
+As an example, let's say we want to calculate the sum of the squares of all the odd integers in an array. We might write something (imperatively) like this:
 ```javascript
 const calculate = (arr) => {
   let sum = 0;
@@ -122,7 +124,7 @@ function fetch(data, cb) {
 Small functions and small modules are much more robust and easier to maintain that large, bloated ones. A couple good rules of thumb:
 
 - Functions should do one thing, and one thing only
-- Functions should not exceed a certain number of lines in length (subjective)
+- Functions should not exceed a certain number of lines in length (for example, no more than 100 lines, but this number is subjective)
 
 ### Favor pure/stateless over side-effects/stateful functions
 
@@ -204,7 +206,7 @@ console.log(order); // not mutated! :)
 
 Modularity makes for much more composable and maintainable code.
 
-For example...
+As a contrived example...
 
 A module for math formulas:
 ```javascript
@@ -371,6 +373,7 @@ Things to check for:
 
 ### Module
 
+This is where we bundle up our components, services, and configuration into a module that can be injected into other parts of our application:
 ```javascript
 import angular from 'angular';
 import uiRouter from 'angular-ui-router';
@@ -391,6 +394,7 @@ export default blog;
 
 ### Config/Routing
 
+This is where we handle routing and other configurations for the module:
 ```javascript
 const config = ($stateProvider) => {
   $stateProvider
@@ -407,6 +411,7 @@ export default config;
 
 ### Component
 
+This is where we hook up our template (view) with our controller to create a reusable component:
 ```javascript
 import template from './template.html';
 import controller from './controller.js';
@@ -422,6 +427,7 @@ export default component;
 
 ### Controller
 
+This is where we handle the view logic (but should avoid putting business logic here, which belongs instead to a service or to the API):
 ```javascript
 class BlogController {
   constructor(BlogService) {
@@ -467,6 +473,7 @@ export default BlogController;
 
 ### Factory/Service
 
+This is where we encapsulate the logic we use in our controllers:
 ```javascript
 function BlogService($http) {
   return {
@@ -494,6 +501,7 @@ export default BlogService;
 
 ### Template
 
+This is where we design the view for our component:
 ```html
 <section>
   <h1>Blog</h1>
@@ -559,14 +567,15 @@ module.exports = function(Todo) {
 ```
 ### Writing remote methods
 
+In the remote method, we handle extracting data from the context of the request, and then pass the data we need to another function responsible for handling the bulk of the logic. Also, as a good practice, we allow the method to return a promise if no callback function is specified:
 ```javascript
 /**
- * Fetch all the to-do items for a user, filtered by
- * the user's current team and permissions.
+ * Fetch all the to-do items for the current user,
+ * filtered by the user's current team and permissions.
  * @param  {Function} cb - callback with todo items
  * @return {}
  */
-Todo.fetchShipperTodos = function(cb) {
+Todo.fetchMyTodos = function(cb) {
   cb = cb || createPromiseCallback();
 
   const ctx = loopback.getCurrentContext();
@@ -575,14 +584,14 @@ Todo.fetchShipperTodos = function(cb) {
   const orgId = currentUser.currentOrgId;
   const personId = currentUser.id;
 
-  fetchShipperTodos(orgId, personId)
+  fetchAllTodos(orgId, personId)
     .then(todos => cb(null, todos))
     .catch(err => cb(err));
 
   return cb.promise;
 };
 
-Todo.remoteMethod('fetchShipperTodos', {
+Todo.remoteMethod('fetchMyTodos', {
   accepts: [],
   returns: { arg: 'todos', type: 'array' },
   http: { verb: 'get' }
@@ -591,17 +600,20 @@ Todo.remoteMethod('fetchShipperTodos', {
 
 ### Writing helper functions
 
+This is the main function used to handle the logic of the remote method above, broken down with even more helper functions:
 ```javascript
-function fetchShipperTodos(orgId, personId) {
+function fetchAllTodos(orgId, personId) {
   return Promise.all([
       fetchQuoteSelectTodos(orgId, personId),
       fetchVoyageSelectTodos(orgId, personId),
-      fetchDocUploadTodos(orgId, personId),
-      fetchDocReviewTodos(orgId, personId)
+      fetchDocActionTodos(orgId, personId)
     ])
-    .then(flattenTodos);
+    .then(flatten);
 }
+```
 
+The idea is that each function should do one thing, and one thing only. This makes them both easier to read and easier to test:
+```javascript
 function fetchQuoteSelectTodos(orgId, personId) {
   // ...
 }
@@ -610,15 +622,7 @@ function fetchVoyageSelectTodos(orgId, personId) {
   // ...
 }
 
-function fetchDocUploadTodos(orgId, personId) {
-  // ...
-}
-
-function fetchDocReviewTodos(orgId, personId) {
-  // ...
-}
-
-function flattenTodos(results) {
+function fetchDocActionTodos(orgId, personId) {
   // ...
 }
 ```
