@@ -317,7 +317,7 @@ Recommended reading/skimming:
 
 The Boy Scouts have a rule: "Always leave the campground cleaner than you found it."
 
-[Uncle Bob](http://programmer.97things.oreilly.com/wiki/index.php/The_Boy_Scout_Rule) writes:
+[Uncle Bob](http://programmer.97things.oreilly.com/wiki/index.php/The_Boy_Scout_Rule) (author of [Clean Code](http://ricardogeek.com/docs/clean_code.pdf)) writes:
 > What if we followed a similar rule in our code: "Always check a module in cleaner than when you checked it out." No matter who the original author was, what if we always made some effort, no matter how small, to improve the module. What would be the result?
 
 > I think if we all followed that simple rule, we'd see the end of the relentless deterioration of our software systems. Instead, our systems would gradually get better and better as they evolved. We'd also see teams caring for the system as a whole, rather than just individuals caring for their own small little part.
@@ -371,7 +371,7 @@ Things to check for:
 
 ## Adding UI components
 
-(This approach is inspired by https://github.com/AngularClass/NG6-starter)
+Here's how we might go about adding a `blog` module to our Angular app (using an approach inspired by https://github.com/AngularClass/NG6-starter):
 
 ### Module
 
