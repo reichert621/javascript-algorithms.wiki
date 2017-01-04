@@ -5,7 +5,7 @@
 
 Declarative programming tends to be more descriptive, elegant, and robust. See [this](https://tylermcginnis.com/imperative-vs-declarative-programming/) short article for more reasons why.
 
-As an example, let's say we want to calculate the sum of the squares of all the odd integers in an array. We might write something (imperatively) like this:
+As a (contrived) example, let's say we want to calculate the sum of the squares of all the odd integers in an array. We might write something (imperatively) like this:
 ```javascript
 const calculate = (arr) => {
   let sum = 0;
@@ -82,10 +82,12 @@ There are a few problems here. First of all, it's aesthetically unappealing. Sec
 One solution is to use promises, like so:
 ```javascript
 function fetch(data, cb) {
-  Promise.all([
-      getSomeStuff(data),
-      getMoreStuff(data)
-    ])
+  const concurrent = [
+    getSomeStuff(data),
+    getMoreStuff(data)
+  ];
+
+  Promise.all(concurrent)
     .then(result => combineStuff(...result))
     .then(combined => formatStuff(combined))
     .then(formatted => cb(null, formatted))
@@ -100,17 +102,15 @@ With co:
 ```javascript
 function fetch(data, cb) {
   co(function* () {
-    // fire off these two promises concurrently
-    const getStuff = getSomeStuff(data);
-    const getMore = getMoreStuff(data);
+    const [stuff, more] = yield [
+      getSomeStuff(data),
+      getMoreStuff(data)
+    ]; 
 
-    // assign their yielded values to variables
-    const stuff = yield getStuff; 
-    const more = yield getMore;
     const combined = yield combineStuff(stuff, more);
     const formatted = yield formatStuff(combined);
 
-    return cb(null formatted);
+    return cb(null, formatted);
   })
   .catch(err => cb(err));
 }
@@ -293,6 +293,7 @@ console.log(zoom(dimensions));
 console.log(averageSize(dimensions));
 // => 17.5
 ```
+Though the latter example may have fewer lines of code in this case, the former example will scale much better by keeping functions small, simple, and well-organized.
 
 ### Refactoring 
 
@@ -308,7 +309,7 @@ Code smells to look out for:
 - Long, nested `if...else` or `switch` statements (can often be replaced with objects or small functions)
 - Lots of comments to explain what's going on in the code
 
-Recommended/Required reading/skimming:
+Recommended reading/skimming:
 - [Clean Code](http://ricardogeek.com/docs/clean_code.pdf)
 - [Refactoring: Improving the Design of Existing Code](https://www.csie.ntu.edu.tw/~r95004/Refactoring_improving_the_design_of_existing_code.pdf)
 
@@ -333,7 +334,7 @@ The Boy Scouts have a rule: "Always leave the campground cleaner than you found 
 
 While everyone has their own opinion on the best way to implement tests, most developers can agree that a certain degree of test coverage is a great way to ensure a higher level of code quality and robustness. 
 
-In my opinion the more important thing good test coverage offers is peace of mind when refactoring old code, since refactoring is so essential to maintaining a high level of quality in a code base. I'd say this reason should be enough to convince anyone that testing is valuable and speeds up productivity.
+In my opinion the most important thing good test coverage offers is peace of mind when refactoring old code, since refactoring is so essential to maintaining a high level of quality in a code base. I'd say this reason alone should be enough to convince anyone that testing is valuable and speeds up productivity.
 
 Another thing I've encountered when writing tests is that it forces me to think about the problem I'm trying to solve in a different way, and often improves the design of my code.
 
@@ -367,9 +368,10 @@ Things to check for:
 - Bloated functions
 - Unnecessary comments, or unused commented out code
 - Test coverage (when necessary)
-- Other?
 
 ## Adding UI components
+
+(This approach is inspired by https://github.com/AngularClass/NG6-starter)
 
 ### Module
 
