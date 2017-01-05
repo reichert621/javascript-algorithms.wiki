@@ -261,6 +261,7 @@ console.log(order); // not mutated! :)
 // =>
 // { prices: [ 1, 2, 3 ], lastDay: '2020-01-01' }
 ```
+Though it's not always possible to write pure functions, it's a good way to prevent unexpected side-effects. It also makes things much easier to test, since all logic is contained within the function and doesn't rely on state.
 
 ### Modularity
 
