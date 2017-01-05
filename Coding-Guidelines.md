@@ -1,5 +1,48 @@
+## Table of Contents
 
-## Readability
+ - **[Readability](#readability)**
+   - Prioritize readability over performance
+   - Favor declarative over imperative programming
+   - Avoiding callback hell
+   - Refactoring
+ - **[Simplicity](#simplicity)**
+   - Small is almost always better than large
+   - Favor pure/stateless over side-effects/stateful functions
+   - Modularity
+ - **[The Boy Scout Rule](#the-boy-scout-rule)**
+   - The Boy Scout Rule
+ - **[Testing](#testing)**
+   - Why tests are important
+ - **[Code Reviews](#code-reviews)**
+   - Why code reviews are important
+   - Etiquette
+   - Guidelines
+ - **[Adding UI Components](#adding-ui-components)**
+   - Module
+   - Config/Routing
+   - Component
+   - Controller
+   - Factory/Service
+   - Template
+ - **[Writing APIs in Loopback](#writing-apis-in-loopback)**
+   - Generating new models
+   - Writing remote methods
+   - Writing helper functions
+
+## [Readability](#readability)
+
+### Prioritize readability over performance
+
+Unless performance is an issue, code readability should always take priority.
+
+A few things that make code more readable:
+ - Good variable/method names
+ - Small, composable, self-describing functions
+ - Avoiding deeply nested conditionals or loops
+ - Using whitespace where necessary
+ - Using comments where necessary
+ - Coding declaratively rather than imperatively
+ - What else?
 
 ### Favor declarative over imperative programming
 
@@ -105,7 +148,7 @@ function fetch(data, cb) {
     const [stuff, more] = yield [
       getSomeStuff(data),
       getMoreStuff(data)
-    ]; 
+    ];
 
     const combined = yield combineStuff(stuff, more);
     const formatted = yield formatStuff(combined);
@@ -116,8 +159,25 @@ function fetch(data, cb) {
 }
 ```
 
+### Refactoring
 
-## Simplicity
+Always be refactoring. Aim to remove as much code as possible. Code should by DRY ("Don't Repeat Yourself")
+
+Code smells to look out for:
+- Repetition
+- "Spaghetti code", or code that lacks readability
+- Bloated functions (i.e. function definitions greater than 200 lines of code)
+- Functions that do more than one thing (should probably be broken down into smaller functions)
+- Poor variable naming
+- Misplaced logic (i.e. function belongs on a different model)
+- Long, nested `if...else` or `switch` statements (can often be replaced with objects or small functions)
+- Lots of comments to explain what's going on in the code
+
+Recommended reading/skimming:
+- [Clean Code](http://ricardogeek.com/docs/clean_code.pdf)
+- [Refactoring: Improving the Design of Existing Code](https://www.csie.ntu.edu.tw/~r95004/Refactoring_improving_the_design_of_existing_code.pdf)
+
+## [Simplicity](#simplicity)
 
 ### Small is almost always better than large
 
@@ -295,25 +355,7 @@ console.log(averageSize(dimensions));
 ```
 Though the latter example may have fewer lines of code in this case, the former example will scale much better by keeping functions small, simple, and well-organized.
 
-### Refactoring 
-
-Always be refactoring. Aim to remove as much code as possible. Code should by DRY ("Don't Repeat Yourself")
-
-Code smells to look out for:
-- Repetition
-- "Spaghetti code", or code that lacks readability
-- Bloated functions (i.e. function definitions greater than 200 lines of code)
-- Functions that do more than one thing (should probably be broken down into smaller functions)
-- Poor variable naming
-- Misplaced logic (i.e. function belongs on a different model)
-- Long, nested `if...else` or `switch` statements (can often be replaced with objects or small functions)
-- Lots of comments to explain what's going on in the code
-
-Recommended reading/skimming:
-- [Clean Code](http://ricardogeek.com/docs/clean_code.pdf)
-- [Refactoring: Improving the Design of Existing Code](https://www.csie.ntu.edu.tw/~r95004/Refactoring_improving_the_design_of_existing_code.pdf)
-
-## The Boy Scout Rule
+## [The Boy Scout Rule](#the-boy-scout-rule)
 
 The Boy Scouts have a rule: "Always leave the campground cleaner than you found it."
 
@@ -328,23 +370,23 @@ The Boy Scouts have a rule: "Always leave the campground cleaner than you found 
 
 > But it's more than that. Caring for our own code is one thing. Caring for the team's code is quite another. Teams help each other, and clean up after each other. They follow the Boy Scout rule because it's good for everyone, not just good for themselves.
 
-## Testing
+## [Testing](#testing)
 
 ### Why tests are important
 
-While everyone has their own opinion on the best way to implement tests, most developers can agree that a certain degree of test coverage is a great way to ensure a higher level of code quality and robustness. 
+While everyone has their own opinion on the best way to implement tests, most developers can agree that a certain degree of test coverage is a great way to ensure a higher level of code quality and robustness.
 
 In my opinion the most important thing good test coverage offers is peace of mind when refactoring old code, since refactoring is so essential to maintaining a high level of quality in a code base. I'd say this reason alone should be enough to convince anyone that testing is valuable and speeds up productivity.
 
 Another thing I've encountered when writing tests is that it forces me to think about the problem I'm trying to solve in a different way, and often improves the design of my code.
 
-## Code Reviews
+## [Code Reviews](#code-reviews)
 
 ### Why code reviews are important
 
 While code reviews, like testing, are another great way to maintain good code quality, the most valuable aspect of code reviews is in knowledge sharing. For junior developers, reviewing a senior developers code gives them the opportunity to see how good, clean code is written. And for all developers, reviewing other people's code gives them a chance to discuss implementation logic and come up with cleaner, better ways to do things. Also, the more code we review, the more familiar we become with the entire system.
 
-### Etiquette/Guidelines
+### Etiquette
 
 - As the submitter, be open to criticism
 - Review your own code before asking someone else for a review
@@ -369,7 +411,7 @@ Things to check for:
 - Unnecessary comments, or unused commented out code
 - Test coverage (when necessary)
 
-## Adding UI components
+## [Adding UI components](#adding-ui-components)
 
 Here's how we might go about adding a `blog` module to our Angular app (using an approach inspired by https://github.com/AngularClass/NG6-starter):
 
@@ -526,11 +568,11 @@ This is where we design the view for our component:
 ```
 
 
-## Writing APIs in Loopback
+## [Writing APIs in Loopback](#writing-apis-in-loopback)
 
 ### Generating new models
 
-To generate a new Loopback model - in this case, a `Todo` model - run 
+To generate a new Loopback model - in this case, a `Todo` model - run
 ```
 slc loopback:model Todo
 ```
